@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Karyawan extends Model
@@ -26,11 +27,18 @@ class Karyawan extends Model
         'tanggal_gabung',
         'vektor_wajah',
         'foto_ref_wajah',
+        'is_hidden',
     ];
 
     protected $casts = [
         'tanggal_gabung' => 'date',
+        'is_hidden' => 'boolean',
     ];
+
+    public function canBeHiddenFromEmployeeList(): bool
+    {
+        return now()->month === 1 && now()->day === 1;
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -87,6 +95,15 @@ class Karyawan extends Model
     {
         return $this->hasOne(
             User::class,
+            'id_karyawan',
+            'id_karyawan'
+        );
+    }
+
+    public function presensis(): HasMany
+    {
+        return $this->hasMany(
+            Presensi::class,
             'id_karyawan',
             'id_karyawan'
         );

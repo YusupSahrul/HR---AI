@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AiWidgetController;
 use App\Http\Controllers\KaryawanController; // Wajib ditambahkan agar tidak error
+use App\Http\Controllers\PresensiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -29,9 +30,16 @@ Route::get('/gaji_pusat', function () {
 Route::get('/cabang_pusat', function () {
     return view('admin_pusat.pages.cabang');
 });
-Route::get('/absensi_pusat', function () {
-    return view('admin_pusat.pages.absensi');
-});
+Route::get('/absensi_pusat', [PresensiController::class, 'index'])
+    ->name('absensi.index');
+Route::post('/absensi_pusat/pengaturan/{kantor}', [PresensiController::class, 'storePengaturan'])
+    ->name('absensi.settings.store');
+Route::put('/absensi_pusat/pengaturan/{kantor}', [PresensiController::class, 'updatePengaturan'])
+    ->name('absensi.settings.update');
+Route::delete('/absensi_pusat/pengaturan/{kantor}', [PresensiController::class, 'destroyPengaturan'])
+    ->name('absensi.settings.destroy');
+Route::put('/absensi_pusat/lokasi/{kantor}', [PresensiController::class, 'updateLokasi'])
+    ->name('absensi.location.update');
 Route::get('/penjualan_pusat', function () {
     return view('admin_pusat.pages.penjualan');
 });

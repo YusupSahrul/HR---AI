@@ -13,16 +13,44 @@
     </button>
 
     <!-- Informasi Cabang & Tanggal (Menggantikan form kosong) -->
-    <div class="d-none d-md-flex ms-auto align-items-center text-white me-3">
+    <div class="d-flex ms-auto align-items-center text-white me-3">
 
-        <!-- Bungkus bagian cabang ini dengan class="dropdown" -->
         <div class="dropdown me-3">
-            <a href="#" class="text-white text-decoration-none small fw-medium dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                PT Maju Jaya (Bandung)
+            <a href="#" class="topbar-branch-label text-white text-decoration-none small fw-medium dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                @if (request()->routeIs('absensi.index','karyawan.index') && isset($kantors))
+                    @php
+                        $selectedKantor = $kantors->firstWhere('id_kantor', request('kantor'));
+                    @endphp
+                    {{ $selectedKantor->nama_kantor ?? 'Semua Cabang' }}
+                @else
+                    PT Maju Jaya (Bandung)
+                @endif
             </a>
             <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#!">Bandung (Pusat)</a></li>
-                <li><a class="dropdown-item" href="#!">Cabang Lain</a></li>
+                @if (request()->routeIs('absensi.index', 'karyawan.index') && isset($kantors))
+                    @php
+                        $branchRoute = request()->routeIs('absensi.index') ? 'absensi.index' : 'karyawan.index';
+                        $branchQuery = request()->except(['kantor', 'page']);
+                    @endphp
+                    <li>
+                        <a class="dropdown-item" href="{{ route($branchRoute, $branchQuery) }}">
+                            Semua Cabang
+                        </a>
+                    </li>
+                    @foreach ($kantors as $kantor)
+                        <li>
+                            <a
+                                class="dropdown-item"
+                                href="{{ route($branchRoute, array_merge($branchQuery, ['kantor' => $kantor->id_kantor])) }}"
+                            >
+                                {{ $kantor->nama_kantor }}
+                            </a>
+                        </li>
+                    @endforeach
+                @else
+                    <li><a class="dropdown-item" href="#!">Bandung (Pusat)</a></li>
+                    <li><a class="dropdown-item" href="#!">Cabang Lain</a></li>
+                @endif
             </ul>
         </div>
     </div>

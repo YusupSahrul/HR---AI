@@ -20,6 +20,10 @@ class KaryawanController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate([
+            'kantor' => ['nullable', 'integer', 'exists:kantor,id_kantor'],
+        ]);
+
         // Sinkronisasi golongan otomatis untuk semua karyawan berdasarkan masa kerja saat ini
         $this->sinkronisasiGolonganSemuaKaryawan();
 
@@ -27,7 +31,11 @@ class KaryawanController extends Controller
             'kantor',
             'jabatan',
             'golongan',
-        ]);
+        ])->where('is_hidden', false);
+
+        if ($request->filled('kantor')) {
+            $query->where('id_kantor', $request->kantor);
+        }
 
         if ($request->filled('jabatan')) {
             $query->where('id_jabatan', $request->jabatan);
@@ -63,7 +71,7 @@ class KaryawanController extends Controller
 
         $karyawans = Karyawan::all();
         foreach ($karyawans as $k) {
-            if ($k->tanggal_gabung) {
+            if ($k->status_kerja !== 'Resign' && $k->tanggal_gabung) {
                 $idGolonganBaru = $this->tentukanGolonganOtomatis($k->tanggal_gabung);
                 if ($k->id_golongan != $idGolonganBaru) {
                     $k->update(['id_golongan' => $idGolonganBaru]);
@@ -133,7 +141,7 @@ class KaryawanController extends Controller
             'id_kantor'       => ['required', 'exists:kantor,id_kantor'],
             'id_jabatan'      => ['required', 'exists:jabatan,id_jabatan'],
             'alamat_karyawan' => ['required', 'string', 'max:255'],
-            'status_kerja'    => ['required', 'in:Kontrak,Tetap,Magang,Resign'],
+            'status_kerja'    => ['required', 'in:Kontrak,Tetap,Magang'],
             'no_wa_karyawan'  => ['required', 'string', 'max:13'],
             'status_menikah'  => ['required', 'in:Menikah,Belum_Menikah'],
             'jumlah_anak'     => ['required', 'integer', 'min:0'],
@@ -188,16 +196,12 @@ class KaryawanController extends Controller
      */
     public function edit(Karyawan $karyawan)
     {
-        $karyawan->load(['kantor', 'jabatan', 'golongan', 'user']);
+        abort_if($karyawan->status_kerja === 'Resign', 404);
 
-        $jabatans = Jabatan::orderBy('nama_jabatan')->get();
-        $golongans = Golongan::orderBy('nama_level')->get();
-        $kantors = Kantor::orderBy('nama_kantor')->get();
+        $view = $this->index(request());
+        $karyawan->refresh()->load(['kantor', 'jabatan', 'golongan', 'user']);
 
-        return view(
-            'karyawan.edit',
-            compact('karyawan', 'jabatans', 'golongans', 'kantors')
-        );
+        return $view->with('editKaryawan', $karyawan);
     }
 
     /**
@@ -205,12 +209,14 @@ class KaryawanController extends Controller
      */
     public function update(Request $request, Karyawan $karyawan)
     {
+        abort_if($karyawan->status_kerja === 'Resign', 404);
+
         $validated = $request->validate([
             'nama_karyawan'   => ['required', 'string', 'max:30'],
             'id_kantor'       => ['required', 'exists:kantor,id_kantor'],
             'id_jabatan'      => ['required', 'exists:jabatan,id_jabatan'],
             'alamat_karyawan' => ['required', 'string', 'max:255'],
-            'status_kerja'    => ['required', 'in:Kontrak,Tetap,Magang,Resign'],
+            'status_kerja'    => ['required', 'in:Kontrak,Tetap,Magang'],
             'no_wa_karyawan'  => ['required', 'string', 'max:13'],
             'status_menikah'  => ['required', 'in:Menikah,Belum_Menikah'],
             'jumlah_anak'     => ['required', 'integer', 'min:0'],
@@ -263,17 +269,29 @@ class KaryawanController extends Controller
     }
 
     /**
-     * Hapus karyawan
+     * Menandai karyawan resign tanpa menghapus riwayat atau akun.
      */
     public function destroy(Karyawan $karyawan)
     {
-        DB::transaction(function () use ($karyawan) {
-            User::where('id_karyawan', $karyawan->id_karyawan)->delete();
-            $karyawan->delete();
-        });
+        if ($karyawan->status_kerja === 'Resign') {
+            if (!$karyawan->canBeHiddenFromEmployeeList()) {
+                return back()->with(
+                    'error',
+                    'Penghapusan data karyawan dilakukan jika sudah memasuki tahun atau periode baru.'
+                );
+            }
+
+            $karyawan->update(['is_hidden' => true]);
+
+            return redirect()
+                ->route('karyawan.index')
+                ->with('success', 'Karyawan disembunyikan dari daftar. Data dan riwayat tetap tersimpan.');
+        }
+
+        $karyawan->update(['status_kerja' => 'Resign']);
 
         return redirect()
             ->route('karyawan.index')
-            ->with('success', 'Data karyawan berhasil dihapus.');
+            ->with('success', 'Karyawan ditandai resign. Data dan akun tetap tersimpan.');
     }
 }

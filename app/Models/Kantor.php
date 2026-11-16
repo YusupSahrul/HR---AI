@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Kantor extends Model
 {
     protected $table = 'kantor';
 
     protected $primaryKey = 'id_kantor';
+
+    public $timestamps = false;
 
     protected $fillable = [
         'nama_kantor',
@@ -19,6 +22,8 @@ class Kantor extends Model
         'no_telp_kantor',
         'zona_waktu',
         'alamat_kantor',
+        'jam_masuk',
+        'jam_keluar',
     ];
 
     public function karyawans()
@@ -29,4 +34,10 @@ class Kantor extends Model
             'id_kantor'
         );
     }
+
+    public function lokasi(): BelongsTo
+    {
+        return $this->belongsTo(Lokasi::class, 'id_lokasi', 'id_lokasi');
+    }
+
 }
