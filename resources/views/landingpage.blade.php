@@ -178,7 +178,9 @@
                 class="site-footer__logo"
                 src="{{ asset('assets/LOGOHRIS.svg') }}"
                 alt="Gadjihan" />
-            <p>© {{ date('Y') }} Gadjihan. Semua hak dilindungi.</p>
+            <p class="auth-footer">
+                &copy; 2021 Copyright <strong>HRIS+</strong>. All Rights Reserved
+            </p>
             <div class="site-footer__links">
                 <a href="#fitur">Fitur</a>
                 <a href="#kontak">Kontak</a>

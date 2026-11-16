@@ -18,12 +18,18 @@
         <!-- Bungkus bagian cabang ini dengan class="dropdown" -->
         <div class="dropdown me-3">
             <a href="#" class="text-white text-decoration-none small fw-medium dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                PT Maju Jaya (Bandung)
+                <b>PT Maju Jaya (Bandung)</b>
             </a>
             <ul class="dropdown-menu">
                 <li><a class="dropdown-item" href="#!">Bandung (Pusat)</a></li>
                 <li><a class="dropdown-item" href="#!">Cabang Lain</a></li>
             </ul>
+        </div>
+
+        <div class="me-3">
+            <span id="current-timestamp" class="text-white text-decoration-none small fw-medium ms-3">
+                11 Nov 2026
+            </span>
         </div>
     </div>
 

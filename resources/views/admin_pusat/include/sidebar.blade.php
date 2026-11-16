@@ -1,4 +1,4 @@
-<nav class="sb-sidenav bg--white accordion sb-sidenav-dark border-end mt-5" id="sidenavAccordion">
+<nav class="sb-sidenav bg--white accordion sb-sidenav-dark border-end" id="sidenavAccordion">
     <div class="sb-sidenav-menu">
         <div class="nav">
             <!-- Menu Core -->

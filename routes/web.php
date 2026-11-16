@@ -1,7 +1,7 @@
 ﻿<?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{HelloWorldController}; // Wajib ditambahkan agar tidak error
+use App\Http\Controllers\{HelloWorldController, DashboardController, MasukanController}; // Wajib ditambahkan agar tidak error
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,9 +18,7 @@ use Illuminate\Support\Facades\Auth;
 Route::get('/', function () {
     return view('landingpage');
 });
-Route::get('/admin_pusat', function () {
-    return view('admin_pusat.pages.dashboard');
-});
+Route::get('/admin_pusat', [DashboardController::class, 'index']);
 Route::get('/karyawan_pusat', function () {
     return view('admin_pusat.pages.karyawan');
 });
@@ -39,9 +37,10 @@ Route::get('/penjualan_pusat', function () {
 Route::get('/penilaian_pusat', function () {
     return view('admin_pusat.pages.penilaian');
 });
-Route::get('/masukan_pusat', function () {
-    return view('admin_pusat.pages.masukan');
-});
+Route::get('/masukan_pusat', [MasukanController::class, 'index']);
+Route::post('/masukan_pusat/{id}/selesai', [MasukanController::class, 'markAsSelesai'])
+    ->whereNumber('id')
+    ->name('masukan.selesai');
 Route::post('/logout', function (Request $request) {
     Auth::logout();
     
@@ -78,4 +77,4 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
 Route::get('ambilfile', [HelloWorldController::class, 'ambilFile']);
 Route::post('kirim-pesan', [HelloWorldController::class, 'kirimPesan']);
 
-
+Route::get('/admin_cabang', [DashboardController::class, 'index']);
