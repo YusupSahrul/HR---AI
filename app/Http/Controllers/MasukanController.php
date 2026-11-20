@@ -62,7 +62,7 @@ class MasukanController extends Controller
         $totalKritik = $masukanList->filter(fn($item) => !empty($item->kritik))->count();
         $totalSaran = $masukanList->filter(fn($item) => !empty($item->saran))->count();
 
-        return view('admin_pusat.pages.masukan', compact(
+        return view('admin_cabang.pages.masukan-cabang', compact(
             'masukanList',
             'kantorList',
             'totalMasukan',

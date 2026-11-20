@@ -1,9 +1,14 @@
 ﻿<?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{HelloWorldController, DashboardController, MasukanController}; // Wajib ditambahkan agar tidak error
+use App\Http\Controllers\AiWidgetController;
+use App\Http\Controllers\KaryawanController; // Wajib ditambahkan agar tidak error
+use App\Http\Controllers\PresensiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MasukanController;
+use App\Http\Controllers\AdminCabangController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,57 +20,82 @@ use Illuminate\Support\Facades\Auth;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
+
 Route::get('/', function () {
     return view('landingpage');
 });
-Route::get('/admin_pusat', [DashboardController::class, 'index']);
-Route::get('/karyawan_pusat', function () {
-    return view('admin_pusat.pages.karyawan');
-});
+
+Route::get('/admin_pusat', [DashboardController::class, 'index'])
+    ->name('admin_pusat.dashboard');
+
+Route::get('/masukan_cabang', [MasukanController::class, 'index'])
+    ->name('admin_cabang.masukan');
+
+Route::patch('/masukan_cabang/{id}/selesai', [MasukanController::class, 'markAsSelesai'])
+    ->name('masukan.selesai');
+
+Route::get('/admin_cabang', [AdminCabangController::class, 'index'])
+    ->name('admin-cabang.dashboard');
+
 Route::get('/gaji_pusat', function () {
     return view('admin_pusat.pages.gaji');
 });
+
+Route::get('/masukan_pusat', function () {
+    return view('admin_pusat.pages.masukan');
+});
+
 Route::get('/cabang_pusat', function () {
     return view('admin_pusat.pages.cabang');
 });
-Route::get('/absensi_pusat', function () {
-    return view('admin_pusat.pages.absensi');
-});
+
+Route::get('/absensi_pusat', [PresensiController::class, 'index'])
+    ->name('absensi.index');
+
+Route::post('/absensi_pusat/pengaturan/{kantor}', [PresensiController::class, 'storePengaturan'])
+    ->name('absensi.settings.store');
+
+Route::put('/absensi_pusat/pengaturan/{kantor}', [PresensiController::class, 'updatePengaturan'])
+    ->name('absensi.settings.update');
+
+Route::delete('/absensi_pusat/pengaturan/{kantor}', [PresensiController::class, 'destroyPengaturan'])
+    ->name('absensi.settings.destroy');
+
+Route::put('/absensi_pusat/lokasi/{kantor}', [PresensiController::class, 'updateLokasi'])
+    ->name('absensi.location.update');
+
 Route::get('/penjualan_pusat', function () {
     return view('admin_pusat.pages.penjualan');
 });
+
 Route::get('/penilaian_pusat', function () {
     return view('admin_pusat.pages.penilaian');
 });
-Route::get('/masukan_pusat', [MasukanController::class, 'index']);
-Route::post('/masukan_pusat/{id}/selesai', [MasukanController::class, 'markAsSelesai'])
-    ->whereNumber('id')
-    ->name('masukan.selesai');
+
 Route::post('/logout', function (Request $request) {
     Auth::logout();
-    
+
     // Menghapus session agar aman
     $request->session()->invalidate();
     $request->session()->regenerateToken();
-    
+
     // Arahkan kembali ke halaman login
     return redirect('/login');
 })->name('logout');
+
 // 1. Untuk menampilkan halaman/form login (menggunakan GET)
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
 
 // 2. Untuk memproses data ketika form login disubmit (menggunakan POST)
-Route::post('/login', function (\Illuminate\Http\Request $request) {
-    // Tulis logika autentikasi / login di sini
-    // Contoh sementara (bisa disesuaikan dengan controller Anda nanti):
+Route::post('/login', function (Request $request) {
     $credentials = $request->validate([
         'email' => ['required', 'email'],
         'password' => ['required'],
     ]);
 
-    if (\Illuminate\Support\Facades\Auth::attempt($credentials)) {
+    if (Auth::attempt($credentials)) {
         $request->session()->regenerate();
         return redirect()->intended('/admin_pusat');
     }
@@ -74,7 +104,56 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
         'email' => 'Email atau password salah.',
     ]);
 });
-Route::get('ambilfile', [HelloWorldController::class, 'ambilFile']);
-Route::post('kirim-pesan', [HelloWorldController::class, 'kirimPesan']);
 
-Route::get('/admin_cabang', [DashboardController::class, 'index']);
+Route::get('ambilfile', [AiWidgetController::class, 'ambilFile']);
+Route::post('kirim-pesan', [AiWidgetController::class, 'kirimPesan']);
+
+// Route untuk CRUD karyawan pada admin pusat
+Route::get('/karyawan_pusat', [
+    KaryawanController::class,
+    'index'
+])->name('karyawan.index');
+
+Route::post('/karyawan_pusat', [
+    KaryawanController::class,
+    'store'
+])->name('karyawan.store');
+
+Route::get('/karyawan_pusat/{karyawan}/edit', [
+    KaryawanController::class,
+    'edit'
+])->name('karyawan.edit');
+
+Route::put('/karyawan_pusat/{karyawan}', [
+    KaryawanController::class,
+    'update'
+])->name('karyawan.update');
+
+Route::delete('/karyawan_pusat/{karyawan}', [
+    KaryawanController::class,
+    'destroy'
+])->name('karyawan.destroy');
+
+Route::get('/admin_cabang', function () {
+    return view('admin_cabang.pages.dashboard-cabang');
+})->name('admin_cabang.dashboard');
+
+Route::get('/karyawan_cabang', function () {
+    return view('admin_cabang.pages.karyawan-cabang');
+})->name('admin_cabang.karyawan');
+
+Route::get('/gaji_cabang', function () {
+    return view('admin_cabang.pages.gaji-cabang');
+})->name('admin_cabang.gaji');
+
+Route::get('/absensi_cabang', function () {
+    return view('admin_cabang.pages.absensi-cabang');
+})->name('admin_cabang.absensi');
+
+Route::get('/penjualan_cabang', function () {
+    return view('admin_cabang.pages.penjualan-cabang');
+})->name('admin_cabang.penjualan');
+
+Route::get('/penilaian_cabang', function () {
+    return view('admin_cabang.pages.penilaian-cabang');
+})->name('admin_cabang.penilaian');

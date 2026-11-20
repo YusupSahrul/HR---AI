@@ -4,7 +4,11 @@ import laravel from 'laravel-vite-plugin';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: ['resources/css/app.css',
+                'resources/js/app.js',
+                'resources/css/karyawan_admin_pusat.css',
+                'resources/css/absensi_admin_pusat.css',
+            ],
             refresh: true,
         }),
     ],

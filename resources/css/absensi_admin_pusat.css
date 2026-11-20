@@ -1,0 +1,568 @@
+.absensi-page {
+    min-height: calc(100vh - 75px);
+    padding: 28px;
+    background: #d9d9d9;
+    color: #1e1e1e;
+    font-family: "Poppins", sans-serif;
+}
+
+.absensi-alert {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.absensi-alert ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+}
+
+.absensi-alert--success {
+    border: 1px solid #2e9560;
+    color: #1d5430;
+    background: #dff3e7;
+}
+
+.absensi-alert--error {
+    border: 1px solid #d77a7a;
+    color: #8b2020;
+    background: #fff0f0;
+}
+
+.absensi-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 22px;
+}
+
+.summary-card {
+    display: grid;
+    gap: 5px;
+    padding: 18px 22px;
+    border: 1px solid #e4e9e5;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(23, 55, 33, .05);
+}
+
+.summary-card__label,
+.summary-card__note {
+    color: #68746c;
+    font-size: 12px;
+}
+
+.summary-card strong {
+    color: #1e4d2b;
+    font-size: 25px;
+    line-height: 1.2;
+}
+
+.absensi-card {
+    overflow: hidden;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 9px rgba(23, 55, 33, .08);
+}
+
+.absensi-card__header {
+    padding: 22px 28px 18px;
+    color: #fff;
+    background: #1e4d2b;
+}
+
+.absensi-card__header h1,
+.settings-section__heading h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.absensi-card__header p,
+.settings-section__heading p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    opacity: .8;
+}
+
+.absensi-filters {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.absensi-filters label,
+.settings-field {
+    display: grid;
+    gap: 5px;
+    min-width: 125px;
+}
+
+.absensi-filters label span,
+.settings-field > span {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.absensi-filters input,
+.absensi-filters select {
+    min-height: 36px;
+    max-width: 100%;
+    padding: 7px 10px;
+    border: 1px solid rgba(255,255,255,.55);
+    border-radius: 5px;
+    color: #1e1e1e;
+    background: #fff;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.absensi-filters__search {
+    flex: 1 1 160px;
+}
+
+.absensi-button,
+.absensi-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: #1e4d2b;
+    background: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.absensi-button:hover,
+.absensi-reset:hover {
+    filter: brightness(.94);
+}
+
+.absensi-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.absensi-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.absensi-table th,
+.absensi-table td {
+    padding: 12px 14px;
+    border: 1px solid #242424;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+}
+
+.absensi-table th {
+    height: 50px;
+    color: #1e4d2b;
+    background: #fff;
+    font-weight: 700;
+}
+
+.absensi-table td {
+    min-height: 50px;
+    overflow-wrap: anywhere;
+}
+
+.absensi-table th:first-child,
+.absensi-table td:first-child {
+    width: 24%;
+    text-align: left;
+}
+
+.absensi-table th:nth-child(2),
+.absensi-table td:nth-child(2) {
+    width: 17%;
+}
+
+.absensi-table th:nth-child(3),
+.absensi-table td:nth-child(3),
+.absensi-table th:nth-child(4),
+.absensi-table td:nth-child(4) {
+    width: 11%;
+}
+
+.absensi-table th:nth-child(5),
+.absensi-table td:nth-child(5) {
+    width: 15%;
+}
+
+.absensi-table th:last-child,
+.absensi-table td:last-child {
+    width: 22%;
+}
+
+.employee-name,
+.employee-meta {
+    display: block;
+}
+
+.employee-name {
+    color: #1e4d2b;
+    font-weight: 600;
+}
+
+.employee-meta {
+    margin-top: 3px;
+    color: #727a74;
+    font-size: 10px;
+}
+
+.attendance-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.attendance-status--present {
+    color: #1d6b3b;
+    background: #e4f4e9;
+}
+
+.attendance-status--late {
+    color: #8a5700;
+    background: #fff2d6;
+}
+
+.attendance-status--excused {
+    color: #315a91;
+    background: #e8f0fc;
+}
+
+.attendance-status--absent,
+.attendance-status--pending {
+    color: #6d7370;
+    background: #eef0ef;
+}
+
+.absensi-empty {
+    padding: 30px !important;
+    color: #6d7370;
+}
+
+.absensi-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+}
+
+.pagination-summary {
+    color: #68746c;
+    font-size: 11px;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pagination-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 1px solid #d6dfd8;
+    border-radius: 5px;
+    color: #1e4d2b;
+    background: #fff;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+a.pagination-button:hover,
+.pagination-button.is-current {
+    border-color: #1e4d2b;
+    color: #fff;
+    background: #1e4d2b;
+}
+
+.pagination-button.is-disabled {
+    color: #9aa39c;
+    background: #f2f4f2;
+}
+
+.settings-section {
+    margin-top: 30px;
+}
+
+.settings-section__heading {
+    margin-bottom: 14px;
+    color: #1e4d2b;
+}
+
+.settings-section__heading p {
+    color: #59665d;
+    opacity: 1;
+}
+
+.settings-card {
+    margin-bottom: 16px;
+    padding: 20px 24px;
+    border: 1px solid #e2e8e3;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(23, 55, 33, .05);
+}
+
+.settings-card__heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.settings-card__heading h3 {
+    margin: 0;
+    color: #1e4d2b;
+    font-size: 16px;
+}
+
+.settings-card__heading span {
+    display: block;
+    margin-top: 4px;
+    color: #68746c;
+    font-size: 11px;
+}
+
+.settings-card__heading .office-status {
+    margin: 0;
+    padding: 4px 9px;
+    border-radius: 20px;
+    color: #1d6b3b;
+    background: #e4f4e9;
+    white-space: nowrap;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    gap: 14px;
+}
+
+.settings-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.settings-panel {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e2e8e3;
+    border-radius: 8px;
+    background: #fbfcfb;
+}
+
+.settings-panel__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.settings-panel__heading h4 {
+    margin: 0;
+    color: #1e4d2b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.settings-panel__heading > span:not(.schedule-status) {
+    color: #68746c;
+    font-size: 10px;
+    text-align: right;
+}
+
+.settings-grid--schedule {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-grid--location {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.schedule-status {
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.schedule-status.is-configured {
+    color: #1d6b3b;
+    background: #e4f4e9;
+}
+
+.schedule-status.is-empty {
+    color: #68746c;
+    background: #eef0ef;
+}
+
+.settings-field {
+    min-width: 0;
+    color: #1e4d2b;
+}
+
+.settings-field input {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #cfd9d1;
+    border-radius: 5px;
+    color: #1e1e1e;
+    background: #fff;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.settings-field input:focus,
+.absensi-filters input:focus,
+.absensi-filters select:focus {
+    border-color: #2e8b57;
+    outline: 2px solid rgba(46, 139, 87, .15);
+}
+
+.settings-field small {
+    color: #a51d25;
+    font-size: 10px;
+}
+
+.settings-card__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.settings-card__actions .absensi-button {
+    color: #fff;
+    background: #1e4d2b;
+}
+
+.delete-schedule-form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.delete-schedule-button {
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #f0caca;
+    border-radius: 5px;
+    color: #a51d25;
+    background: #fff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-schedule-button:hover {
+    background: #fff0f0;
+}
+
+.settings-empty {
+    padding: 22px;
+    border-radius: 8px;
+    color: #68746c;
+    background: #fff;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .absensi-page {
+        padding: 20px;
+    }
+
+    .settings-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .settings-grid--location {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .absensi-page {
+        padding: 14px;
+    }
+
+    .absensi-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 14px 18px;
+    }
+
+    .absensi-card__header,
+    .settings-card {
+        padding: 18px;
+    }
+
+    .absensi-filters label {
+        flex: 1 1 calc(50% - 12px);
+    }
+
+    .absensi-filters__search {
+        flex-basis: 100%;
+    }
+
+    .settings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .settings-panels {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    .absensi-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-grid--schedule,
+    .settings-grid--location {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-card__heading {
+        flex-direction: column;
+    }
+}
