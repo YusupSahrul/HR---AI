@@ -1,155 +1,131 @@
 @extends('admin_pusat.layouts.app')
 
 @section('content')
-<div class="dashboard-wrapper">
-    <div class="container-fluid px-4 py-4">
-        <div class="masukan-page-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div>
-                <h1 class="masukan-page-title">Ringkasan Informasi Perusahaan</h1>
-                <p class="masukan-page-desc">Ringkasan informasi penting tentang perusahaan.</p>
-            </div>
-        </div>
-        <!-- Grid Dashboard Sesuai Konsep Layout Figma Node 12:45 -->
-        <div class="row g-4">
-            <!-- Kartu: Jumlah Karyawan (Figma Node 128:3) -->
-            <div class="col-12 col-xl-6">
-                <div class="dashboard-card" data-node-id="128:3">
-                    <div class="dashboard-card__header d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <h2 class="dashboard-card__title">Jumlah Karyawan</h2>
-                        <div class="stat-badge">
-                            <span class="stat-badge__label">Total Karyawan:</span>
-                            <strong class="stat-badge__value">{{ $totalKaryawan }}</strong>
-                        </div>
-                    </div>
-                    <div class="dashboard-card__body">
-                        <div class="employee-stats-container">
-                            <!-- Sisi Kiri: Legend & Rincian Statistik -->
-                            <div class="employee-legend">
-                                <div class="legend-item">
-                                    <span class="legend-badge legend-badge--sales"></span>
-                                    <div class="legend-text-group">
-                                        <span class="legend-label">Sales ({{ $salesPercentage }}%)</span>
-                                        <span class="legend-count">{{ $salesCount }} Karyawan</span>
-                                    </div>
-                                </div>
-                                <div class="legend-item">
-                                    <span class="legend-badge legend-badge--admin"></span>
-                                    <div class="legend-text-group">
-                                        <span class="legend-label">Admin ({{ $adminPercentage }}%)</span>
-                                        <span class="legend-count">{{ $adminCount }} Karyawan</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Sisi Kanan: Visual Doughnut Chart -->
-                            <div class="employee-chart-container">
-                                <canvas id="employeeDoughnutChart"
-                                    data-sales-percent="{{ $salesPercentage }}"
-                                    data-admin-percent="{{ $adminPercentage }}"
-                                    data-sales-count="{{ $salesCount }}"
-                                    data-admin-count="{{ $adminCount }}"
-                                    data-total-count="{{ $totalKaryawan }}">
-                                </canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="dashboard-card__footer">
-                        <a href="{{ url('karyawan_pusat') }}" class="dashboard-card__cta-btn">
-                            Lihat Detail Karyawan <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Kartu: Performa Order Per-Cabang (Figma Node 135:3) -->
-            <div class="col-12 col-xl-6">
-                <div class="dashboard-card" data-node-id="135:3">
-                    <div class="dashboard-card__header d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <h2 class="dashboard-card__title">Performa Order Per-Cabang</h2>
-                        <div class="stat-badge">
-                            <span class="stat-badge__label">Total Order:</span>
-                            <strong class="stat-badge__value">{{ $totalOrder }}</strong>
-                        </div>
-                    </div>
-                    <div class="dashboard-card__body">
-                        <div class="order-chart-container">
-                            <canvas id="orderPerCabangChart"
-                                data-labels="{{ json_encode($cabangLabels) }}"
-                                data-values="{{ json_encode($orderCounts) }}"
-                                data-total="{{ $totalOrder }}">
-                            </canvas>
-                        </div>
-                    </div>
-                    <div class="dashboard-card__footer">
-                        <a href="{{ url('penjualan_pusat') }}" class="dashboard-card__cta-btn">
-                            Lihat Data Penjualan <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Kartu: Performa Kinerja Karyawan (Figma Node 23:229) -->
-            <div class="col-12 col-xl-6">
-                <div class="dashboard-card" data-node-id="23:229">
-                    <div class="dashboard-card__header d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <h2 class="dashboard-card__title">Performa Kinerja Karyawan</h2>
-                        <div class="stat-badge">
-                            <span class="stat-badge__label">Rata-rata Skor:</span>
-                            <strong class="stat-badge__value">{{ $rataRataKinerja }}/10</strong>
-                        </div>
-                    </div>
-                    <div class="dashboard-card__body">
-                        <div class="kinerja-chart-container">
-                            <canvas id="performaKaryawanChart"
-                                data-labels="{{ json_encode($karyawanLabels) }}"
-                                data-values="{{ json_encode($kinerjaScores) }}"
-                                data-avg="{{ $rataRataKinerja }}">
-                            </canvas>
-                        </div>
-                    </div>
-                    <div class="dashboard-card__footer">
-                        <a href="{{ url('penilaian_pusat') }}" class="dashboard-card__cta-btn">
-                            Lihat Penilaian Kinerja <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Kartu: Kritik & Saran Cabang (Figma Node 147:3) -->
-            <div class="col-12 col-xl-6">
-                <div class="dashboard-card" data-node-id="147:3">
-                    <div class="dashboard-card__header d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <h2 class="dashboard-card__title">Kritik & Saran Cabang</h2>
-                        <div class="stat-badge">
-                            <span class="stat-badge__label">Total Masukan:</span>
-                            <strong class="stat-badge__value">{{ count($feedbackList) }}</strong>
-                        </div>
-                    </div>
-                    <div class="dashboard-card__body">
-                        <div class="feedback-list">
-                            @foreach ($feedbackList as $item)
-                            <div class="feedback-row">
-                                <h3 class="feedback-category">{{ $item['kategori'] }}</h3>
-                                <div class="feedback-detail">
-                                    <div class="feedback-icon" aria-hidden="true">
-                                        <i class="{{ $item['icon'] }}"></i>
-                                    </div>
-                                    <p class="feedback-text" title="{{ $item['deskripsi'] }}">
-                                        {{ $item['deskripsi'] }}
-                                    </p>
-                                </div>
-                            </div>
-                            @endforeach
-                        </div>
-                    </div>
-                    <div class="dashboard-card__footer">
-                        <a href="{{ url('masukan_pusat') }}" class="dashboard-card__cta-btn">
-                            Lihat Semua Masukan <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+<div class="material-dashboard">
+    <div class="material-dashboard__heading">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Ringkasan informasi dan performa perusahaan.</p>
         </div>
     </div>
+
+    <section class="material-kpi-grid" aria-label="Ringkasan perusahaan">
+        <article class="material-kpi">
+            <div class="material-kpi__copy">
+                <span>Total Karyawan</span>
+                <strong>{{ number_format($totalKaryawan) }}</strong>
+                <small><i class="fa-solid fa-users"></i> Data karyawan terdaftar</small>
+            </div>
+            <span class="material-kpi__icon"><i class="fa-solid fa-users"></i></span>
+        </article>
+        <article class="material-kpi">
+            <div class="material-kpi__copy">
+                <span>Total Order</span>
+                <strong>{{ number_format($totalOrder) }}</strong>
+                <small><i class="fa-solid fa-arrow-trend-up"></i> Seluruh cabang</small>
+            </div>
+            <span class="material-kpi__icon material-kpi__icon--light"><i class="fa-solid fa-basket-shopping"></i></span>
+        </article>
+        <article class="material-kpi">
+            <div class="material-kpi__copy">
+                <span>Cabang Aktif</span>
+                <strong>{{ count($cabangLabels) }}</strong>
+                <small><i class="fa-solid fa-location-dot"></i> Dalam pemantauan</small>
+            </div>
+            <span class="material-kpi__icon material-kpi__icon--light"><i class="fa-solid fa-building"></i></span>
+        </article>
+        <article class="material-kpi">
+            <div class="material-kpi__copy">
+                <span>Rata-rata Kinerja</span>
+                <strong>{{ $rataRataKinerja }}<em>/10</em></strong>
+                <small><i class="fa-solid fa-chart-line"></i> Skor berdasarkan presensi</small>
+            </div>
+            <span class="material-kpi__icon"><i class="fa-solid fa-ranking-star"></i></span>
+        </article>
+    </section>
+
+    <section class="material-chart-grid" aria-label="Analitik perusahaan">
+        <article class="material-chart-card">
+            <header class="material-chart-card__header">
+                <h2>Komposisi Karyawan</h2>
+                <p>Distribusi karyawan berdasarkan peran</p>
+            </header>
+            <div class="material-chart-card__chart material-chart-card__chart--donut">
+                <canvas
+                    id="employeeDoughnutChart"
+                    data-sales-percent="{{ $salesPercentage }}"
+                    data-admin-percent="{{ $adminPercentage }}"
+                    data-sales-count="{{ $salesCount }}"
+                    data-admin-count="{{ $adminCount }}"
+                    data-total-count="{{ $totalKaryawan }}">
+                </canvas>
+                <div class="material-donut-center">
+                    <strong>{{ number_format($totalKaryawan) }}</strong>
+                    <span>Karyawan</span>
+                </div>
+            </div>
+            <div class="material-chart-legend">
+                <div><span class="material-legend-dot material-legend-dot--sales"></span><span>Sales</span><strong>{{ $salesCount }}</strong><small>{{ $salesPercentage }}%</small></div>
+                <div><span class="material-legend-dot material-legend-dot--admin"></span><span>Admin</span><strong>{{ $adminCount }}</strong><small>{{ $adminPercentage }}%</small></div>
+            </div>
+            <footer class="material-chart-card__footer">
+                <span><i class="fa-regular fa-clock"></i> Diperbarui baru saja</span>
+                <a href="{{ url('karyawan_pusat') }}">Detail <i class="fa-solid fa-arrow-right"></i></a>
+            </footer>
+        </article>
+
+        <article class="material-chart-card">
+            <header class="material-chart-card__header">
+                <h2>Performa Order Per-Cabang</h2>
+                <p>Jumlah transaksi pada setiap lokasi</p>
+            </header>
+            <div class="material-chart-card__chart">
+                <canvas
+                    id="orderPerCabangChart"
+                    data-labels='@json($cabangLabels)'
+                    data-values='@json($orderCounts)'
+                    data-total="{{ $totalOrder }}">
+                </canvas>
+                @if ($totalOrder == 0)
+                    <div class="material-chart-empty">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <strong>Belum ada order</strong>
+                        <span>Transaksi cabang akan tampil di sini.</span>
+                    </div>
+                @endif
+            </div>
+            <footer class="material-chart-card__footer">
+                <span><i class="fa-regular fa-clock"></i> {{ $totalOrder > 0 ? 'Data transaksi cabang' : 'Belum ada order tercatat' }}</span>
+                <a href="{{ url('penjualan_pusat') }}">Penjualan <i class="fa-solid fa-arrow-right"></i></a>
+            </footer>
+        </article>
+
+        <article class="material-chart-card">
+            <header class="material-chart-card__header">
+                <h2>Ringkasan Kinerja &amp; Masukan</h2>
+                <p>Skor kinerja dan catatan dari cabang</p>
+            </header>
+            <div class="material-chart-card__chart">
+                <canvas
+                    id="performaKaryawanChart"
+                    data-labels='@json($karyawanLabels)'
+                    data-values='@json($kinerjaScores)'
+                    data-avg="{{ $rataRataKinerja }}">
+                </canvas>
+            </div>
+            <div class="material-feedback-summary">
+                @foreach ($feedbackList as $item)
+                    @if ($loop->first)
+                        <i class="{{ $item['icon'] }}"></i>
+                        <span>{{ $item['deskripsi'] }}</span>
+                    @endif
+                @endforeach
+            </div>
+            <footer class="material-chart-card__footer">
+                <span><i class="fa-regular fa-clock"></i> {{ count($feedbackList) }} ringkasan masukan</span>
+                <a href="{{ url('masukan_pusat') }}">Masukan <i class="fa-solid fa-arrow-right"></i></a>
+            </footer>
+        </article>
+    </section>
 </div>
 @endsection

@@ -176,7 +176,7 @@ function initEmployeeDoughnutChart() {
 
             // Jika total 0, render ring placeholder abu-abu
             const chartData = totalCount === 0 ? [1] : [salesPercent, adminPercent];
-            const chartColors = totalCount === 0 ? ["#D9D9D9"] : ["#1E4D2B", "#2E8B57"];
+            const chartColors = totalCount === 0 ? ["#D9E1DC"] : ["#1E4D2B", "#2E8B57"];
             const chartLabels = totalCount === 0 ? ["Belum Ada Data"] : ["Sales", "Admin"];
 
             new Chart(ctx, {
@@ -187,8 +187,8 @@ function initEmployeeDoughnutChart() {
                         {
                             data: chartData,
                             backgroundColor: chartColors,
-                            hoverBackgroundColor: totalCount === 0 ? ["#C0C0C0"] : ["#16452B", "#257347"],
-                            borderWidth: 4,
+                            hoverBackgroundColor: totalCount === 0 ? ["#C0C0C0"] : ["#16452B", "#2E8B57"],
+                            borderWidth: 3,
                             borderColor: "#FFFFFF",
                         },
                     ],
@@ -208,8 +208,8 @@ function initEmployeeDoughnutChart() {
                     tooltips: {
                         enabled: totalCount > 0,
                         backgroundColor: "rgba(30, 77, 43, 0.9)",
-                        titleFontFamily: "'Poppins', sans-serif",
-                        bodyFontFamily: "'Poppins', sans-serif",
+                        titleFontFamily: "'Inter', sans-serif",
+                        bodyFontFamily: "'Inter', sans-serif",
                         cornerRadius: 6,
                         xPadding: 12,
                         yPadding: 8,
@@ -266,8 +266,8 @@ function initOrderPerCabangChart() {
                         {
                             label: "Total Order",
                             data: dataValues,
-                            backgroundColor: "#2E8B57", // Warna bar hijau sesuai desain Figma node 135:3
-                            hoverBackgroundColor: "#1E4D2B", // Warna hover hijau tua
+                            backgroundColor: "#2E8B57",
+                            hoverBackgroundColor: "#1E4D2B",
                             borderRadius: 4,
                             barPercentage: 0.6,
                             categoryPercentage: 0.7,
@@ -282,8 +282,8 @@ function initOrderPerCabangChart() {
                     },
                     tooltips: {
                         backgroundColor: "rgba(30, 77, 43, 0.9)",
-                        titleFontFamily: "'Poppins', sans-serif",
-                        bodyFontFamily: "'Poppins', sans-serif",
+                        titleFontFamily: "'Inter', sans-serif",
+                        bodyFontFamily: "'Inter', sans-serif",
                         cornerRadius: 6,
                         xPadding: 12,
                         yPadding: 8,
@@ -299,14 +299,17 @@ function initOrderPerCabangChart() {
                                 gridLines: {
                                     display: false,
                                     drawBorder: true,
-                                    color: "#E0E0E0",
+                                    color: "#EDF1EE",
                                 },
                                 ticks: {
-                                    fontFamily: "'Poppins', sans-serif",
-                                    fontSize: 11,
-                                    fontColor: "#000000",
+                                    fontFamily: "'Inter', sans-serif",
+                                    fontSize: 9,
+                                    fontColor: "#78857C",
                                     maxRotation: 0,
-                                    autoSkip: false,
+                                    autoSkip: true,
+                                    callback: function (value) {
+                                        return value.length > 10 ? `${value.substring(0, 9)}...` : value;
+                                    },
                                 },
                             },
                         ],
@@ -314,15 +317,14 @@ function initOrderPerCabangChart() {
                             {
                                 gridLines: {
                                     display: true,
-                                    color: "#E0E0E0",
+                                    color: "#EDF1EE",
                                     drawBorder: false,
                                     zeroLineColor: "#E0E0E0",
                                 },
                                 ticks: {
-                                    fontFamily: "'Poppins', sans-serif",
-                                    fontSize: 13,
-                                    fontStyle: "bold",
-                                    fontColor: "#1E4D2B", // Angka hijau tua tebal seperti pada Figma
+                                    fontFamily: "'Inter', sans-serif",
+                                    fontSize: 9,
+                                    fontColor: "#78857C",
                                     beginAtZero: true,
                                     stepSize: 2,
                                     suggestedMax: Math.max(yMax, 10),
@@ -371,8 +373,8 @@ function initPerformaKaryawanChart() {
                         {
                             label: "Skor Kinerja",
                             data: dataValues,
-                            backgroundColor: "#2E8B57", // Warna bar hijau sesuai desain Figma node 23:229
-                            hoverBackgroundColor: "#1E4D2B", // Warna hover hijau tua
+                            backgroundColor: "#2E8B57",
+                            hoverBackgroundColor: "#1E4D2B",
                             borderRadius: 4,
                             barPercentage: 0.6,
                             categoryPercentage: 0.7,
@@ -387,8 +389,8 @@ function initPerformaKaryawanChart() {
                     },
                     tooltips: {
                         backgroundColor: "rgba(30, 77, 43, 0.9)",
-                        titleFontFamily: "'Poppins', sans-serif",
-                        bodyFontFamily: "'Poppins', sans-serif",
+                        titleFontFamily: "'Inter', sans-serif",
+                        bodyFontFamily: "'Inter', sans-serif",
                         cornerRadius: 6,
                         xPadding: 12,
                         yPadding: 8,
@@ -404,14 +406,17 @@ function initPerformaKaryawanChart() {
                                 gridLines: {
                                     display: false,
                                     drawBorder: true,
-                                    color: "#E0E0E0",
+                                    color: "#EDF1EE",
                                 },
                                 ticks: {
-                                    fontFamily: "'Poppins', sans-serif",
-                                    fontSize: 11,
-                                    fontColor: "#000000",
+                                    fontFamily: "'Inter', sans-serif",
+                                    fontSize: 9,
+                                    fontColor: "#78857C",
                                     maxRotation: 0,
-                                    autoSkip: false,
+                                    autoSkip: true,
+                                    callback: function (value) {
+                                        return value.length > 10 ? `${value.substring(0, 9)}...` : value;
+                                    },
                                 },
                             },
                         ],
@@ -419,15 +424,14 @@ function initPerformaKaryawanChart() {
                             {
                                 gridLines: {
                                     display: true,
-                                    color: "#E0E0E0",
+                                    color: "#EDF1EE",
                                     drawBorder: false,
                                     zeroLineColor: "#E0E0E0",
                                 },
                                 ticks: {
-                                    fontFamily: "'Poppins', sans-serif",
-                                    fontSize: 13,
-                                    fontStyle: "bold",
-                                    fontColor: "#1E4D2B", // Angka hijau tua tebal sesuai Figma (0, 2, 4, 6, 8, 10)
+                                    fontFamily: "'Inter', sans-serif",
+                                    fontSize: 9,
+                                    fontColor: "#78857C",
                                     beginAtZero: true,
                                     stepSize: 2,
                                     suggestedMax: 10,

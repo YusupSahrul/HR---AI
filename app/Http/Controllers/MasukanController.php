@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 class MasukanController extends Controller
 {
+    private const BRANCH_REPRESENTATIVE_ID = 5;
+
     /**
      * Menampilkan halaman masukan & kritik saran dari cabang
      */
@@ -16,23 +18,11 @@ class MasukanController extends Controller
             'status' => ['nullable', 'in:pending,selesai'],
         ]);
 
-        // Ambil daftar kantor/cabang untuk pilihan filter
-        $kantorList = DB::table('kantor')->select('id_kantor', 'nama_kantor')->get();
-
-        // Query utama tabel komentar di-join dengan karyawan dan kantor
+        $karyawan = $this->getBranchRepresentative();
         $query = DB::table('komentar')
-            ->leftJoin('karyawan', 'komentar.id_karyawan', '=', 'karyawan.id_karyawan')
-            ->leftJoin('kantor', 'karyawan.id_kantor', '=', 'kantor.id_kantor')
-            ->select(
-                'komentar.*',
-                'karyawan.nama_karyawan',
-                'kantor.nama_kantor'
-            );
-
-        // Filter berdasarkan kantor/cabang
-        if ($request->filled('kantor')) {
-            $query->where('kantor.id_kantor', $request->kantor);
-        }
+            ->join('karyawan', 'komentar.id_karyawan', '=', 'karyawan.id_karyawan')
+            ->where('karyawan.id_kantor', $karyawan->id_kantor)
+            ->select('komentar.*');
 
         if ($request->filled('status')) {
             if ($request->input('status') === 'selesai') {
@@ -48,9 +38,7 @@ class MasukanController extends Controller
             $query->where(function ($sub) use ($keyword) {
                 $sub->where('komentar.masalah', 'like', "%{$keyword}%")
                     ->orWhere('komentar.kritik', 'like', "%{$keyword}%")
-                    ->orWhere('komentar.saran', 'like', "%{$keyword}%")
-                    ->orWhere('karyawan.nama_karyawan', 'like', "%{$keyword}%")
-                    ->orWhere('kantor.nama_kantor', 'like', "%{$keyword}%");
+                    ->orWhere('komentar.saran', 'like', "%{$keyword}%");
             });
         }
 
@@ -64,7 +52,6 @@ class MasukanController extends Controller
 
         return view('admin_cabang.pages.masukan-cabang', compact(
             'masukanList',
-            'kantorList',
             'totalMasukan',
             'totalMasalah',
             'totalKritik',
@@ -72,10 +59,53 @@ class MasukanController extends Controller
         ));
     }
 
+    public function store(Request $request)
+    {
+        $karyawan = $this->getBranchRepresentative();
+        $validated = $request->validate([
+            'masalah' => ['nullable', 'string', 'max:255', 'required_without_all:kritik,saran'],
+            'kritik' => ['nullable', 'string', 'max:255'],
+            'saran' => ['nullable', 'string', 'max:255'],
+        ], [
+            'masalah.required_without_all' => 'Isi setidaknya satu bagian masukan.',
+        ]);
+
+        DB::table('komentar')->insert([
+            'id_karyawan' => $karyawan->id_karyawan,
+            'masalah' => $validated['masalah'] ?? '',
+            'kritik' => $validated['kritik'] ?? '',
+            'saran' => $validated['saran'] ?? '',
+            'status' => 'pending',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('admin_cabang.masukan')
+            ->with('success', 'Masukan berhasil dikirim ke pusat.');
+    }
+
+    private function getBranchRepresentative(): object
+    {
+        $karyawan = DB::table('karyawan')
+            ->select('id_karyawan', 'id_kantor')
+            ->where('id_karyawan', self::BRANCH_REPRESENTATIVE_ID)
+            ->first();
+
+        abort_unless($karyawan, 404, 'Karyawan perwakilan untuk masukan cabang tidak ditemukan.');
+
+        return $karyawan;
+    }
+
     public function markAsSelesai(int $id)
     {
+        $karyawan = $this->getBranchRepresentative();
+        $employeeIds = DB::table('karyawan')
+            ->select('id_karyawan')
+            ->where('id_kantor', $karyawan->id_kantor);
+
         $updated = DB::table('komentar')
             ->where('id_komentar', $id)
+            ->whereIn('id_karyawan', $employeeIds)
             ->where(function ($query) {
                 $query->whereNull('status')
                     ->orWhereNotIn('status', ['selesai', '1']);
@@ -83,7 +113,10 @@ class MasukanController extends Controller
             ->update(['status' => 'selesai']);
 
         if ($updated === 0) {
-            $exists = DB::table('komentar')->where('id_komentar', $id)->exists();
+            $exists = DB::table('komentar')
+                ->where('id_komentar', $id)
+                ->whereIn('id_karyawan', $employeeIds)
+                ->exists();
 
             if (!$exists) {
                 abort(404);

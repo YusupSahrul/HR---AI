@@ -1,15 +1,19 @@
 @extends('admin_cabang.layouts.app')
 
+@push('styles')
+@vite('resources/css/masukan-cabang.css')
+@endpush
+
 @section('content')
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper masukan-cabang-page">
     <div class="container-fluid px-4 py-4">
         <!-- Header Halaman Masukan -->
         <div class="masukan-page-header d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div>
                 <h1 class="masukan-page-title">Masukan & Kritik Saran Cabang</h1>
-                <p class="masukan-page-desc">Kelola dan pantau seluruh kendala, kritik operasional, serta saran dari seluruh kantor cabang.</p>
+                <p class="masukan-page-desc">Pantau masukan kantor cabang terpilih dan sampaikan informasi kepada kantor pusat.</p>
             </div>
-            <a href="{{ url('admin_pusat') }}" class="btn-back-dashboard">
+            <a href="{{ url('admin_cabang') }}" class="btn-back-dashboard">
                 <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Dashboard
             </a>
         </div>
@@ -75,56 +79,10 @@
             </div>
         </div>
 
-        <!-- Filter & Search Card -->
-        <div class="masukan-filter-card mb-4">
-            <form action="{{ url('masukan_pusat') }}" method="GET" class="row g-3 align-items-end">
-                <div class="col-12 col-md-4">
-                    <label for="q" class="form-label masukan-filter-label">Cari Masukan / Pengirim</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0 text-muted">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </span>
-                        <input type="text" name="q" id="q" class="form-control border-start-0 ps-0" style="font-size: 14px;"
-                            placeholder="masalah, kritik, saran, nama karyawan..."
-                            value="{{ request('q') }}">
-                    </div>
-                </div>
-                <div class="col-12 col-md-3">
-                    <label for="kantor" class="form-label masukan-filter-label">Filter Kantor / Cabang</label>
-                    <select name="kantor" id="kantor" class="form-select" style="font-size: 14px;">
-                        <option value="">-- Semua Kantor / Cabang --</option>
-                        @foreach ($kantorList as $k)
-                        <option value="{{ $k->id_kantor }}" {{ request('kantor') == $k->id_kantor ? 'selected' : '' }}>
-                            {{ $k->nama_kantor }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-12 col-md-3">
-                    <label for="status" class="form-label masukan-filter-label">Status Masukan</label>
-                    <select name="status" id="status" class="form-select" style="font-size: 14px;">
-                        <option value="">-- Semua Status --</option>
-                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Belum Selesai</option>
-                        <option value="selesai" {{ request('status') === 'selesai' ? 'selected' : '' }}>Selesai</option>
-                    </select>
-                </div>
-                <div class="col-12 col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-masukan-filter flex-fill">
-                        <i class="fa-solid fa-filter me-1"></i> Filter
-                    </button>
-                    @if (request()->hasAny(['q', 'kantor', 'status']))
-                    <a href="{{ url('masukan_pusat') }}" class="btn btn-masukan-reset" title="Reset Filter">
-                        <i class="fa-solid fa-rotate-left"></i>
-                    </a>
-                    @endif
-                </div>
-            </form>
-        </div>
-
         <!-- Tabel Data Masukan & Kritik Saran -->
         <div class="masukan-table-card">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                <h2 class="dashboard-card__title">Masukan dari Cabang</h2>
+                <h2 class="dashboard-card__title">Riwayat Masukan Cabang</h2>
                 <div class="stat-badge">
                     <span class="stat-badge__label">Ditampilkan:</span>
                     <strong class="stat-badge__value">{{ $masukanList->count() }} Data</strong>
@@ -135,28 +93,17 @@
                 <table class="table masukan-table align-middle">
                     <thead>
                         <tr>
-                            <th style="width: 50px;">No</th>
-                            <th style="width: 170px;">Kantor Cabang</th>
-                            <th style="width: 150px;">Pengirim</th>
+                            <th>No</th>
                             <th>Kendala / Masalah</th>
                             <th>Kritik</th>
                             <th>Saran</th>
-                            <th style="width: 210px;" class="text-center">Aksi</th>
+                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($masukanList as $index => $item)
                         <tr class="{{ in_array((string) ($item->status ?? 'pending'), ['selesai', '1'], true) ? 'masukan-row--selesai' : '' }}">
                             <td class="fw-bold text-muted">{{ $index + 1 }}</td>
-                            <td>
-                                <span class="branch-pill">
-                                    <i class="fa-solid fa-building me-1"></i>
-                                    {{ $item->nama_kantor ?? 'Pusat' }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="fw-semibold text-dark">{{ $item->nama_karyawan ?? 'Anonim' }}</div>
-                            </td>
                             <td>
                                 @if ($item->masalah)
                                 <div class="d-flex align-items-start gap-2">
@@ -201,6 +148,7 @@
                                     @else
                                     <form action="{{ route('masukan.selesai', $item->id_komentar) }}" method="POST">
                                         @csrf
+                                        @method('PATCH')
                                         <button type="submit" class="btn btn-sm btn-masukan-selesai"
                                             aria-label="Tandai masukan sebagai selesai">
                                             <i class="fa-solid fa-check me-1" aria-hidden="true"></i> Selesai
@@ -224,12 +172,10 @@
                                     <div class="modal-body p-4">
                                         <div class="mb-3 d-flex align-items-center justify-content-between pb-3 border-bottom">
                                             <div>
-                                                <small class="text-muted d-block">Asal Cabang</small>
-                                                <strong class="color--primary fs-6">{{ $item->nama_kantor ?? 'Kantor Pusat' }}</strong>
-                                            </div>
-                                            <div class="text-end">
-                                                <small class="text-muted d-block">Pengirim</small>
-                                                <strong class="text-dark">{{ $item->nama_karyawan ?? 'Karyawan Cabang' }}</strong>
+                                                <small class="text-muted d-block">Status</small>
+                                                <strong class="color--primary fs-6">
+                                                    {{ in_array((string) ($item->status ?? 'pending'), ['selesai', '1'], true) ? 'Selesai' : 'Menunggu tindak lanjut' }}
+                                                </strong>
                                             </div>
                                         </div>
 
@@ -262,11 +208,11 @@
                         </div>
                         @empty
                         <tr>
-                            <td colspan="7" class="text-center py-5">
+                            <td colspan="5" class="text-center py-5">
                                 <div class="masukan-empty-state">
                                     <i class="fa-solid fa-inbox fa-3x text-muted mb-3 d-block"></i>
                                     <h5 class="fw-bold text-dark">Belum Ada Masukan</h5>
-                                    <p class="text-muted small">Tidak ada kritik, keluhan, atau saran yang ditemukan untuk kriteria ini.</p>
+                                    <p class="text-muted small">Belum ada masukan untuk kantor cabang terpilih.</p>
                                 </div>
                             </td>
                         </tr>
@@ -275,6 +221,48 @@
                 </table>
             </div>
         </div>
+
+        <div class="masukan-filter-card mt-4">
+            <div class="mb-3">
+                <h2 class="dashboard-card__title mb-1">Kirim Masukan ke Pusat</h2>
+                <p class="text-muted small mb-0">Masukan akan dikirim menggunakan karyawan perwakilan kantor cabang.</p>
+            </div>
+            <form action="{{ route('admin_cabang.masukan.store') }}" method="POST">
+                @csrf
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label for="masalah" class="form-label masukan-filter-label">Kendala / Masalah</label>
+                        <textarea name="masalah" id="masalah" class="form-control" rows="3" maxlength="255"
+                            placeholder="Jelaskan kendala yang dialami">{{ old('masalah') }}</textarea>
+                        @error('masalah')
+                        <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="kritik" class="form-label masukan-filter-label">Kritik</label>
+                        <textarea name="kritik" id="kritik" class="form-control" rows="3" maxlength="255"
+                            placeholder="Tuliskan kritik yang membangun">{{ old('kritik') }}</textarea>
+                        @error('kritik')
+                        <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col-12">
+                        <label for="saran" class="form-label masukan-filter-label">Saran</label>
+                        <textarea name="saran" id="saran" class="form-control" rows="3" maxlength="255"
+                            placeholder="Berikan saran atau rekomendasi">{{ old('saran') }}</textarea>
+                        @error('saran')
+                        <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col-12 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-masukan-filter">
+                            <i class="fa-solid fa-paper-plane me-1"></i> Kirim Masukan
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
     </div>
 </div>
 @endsection

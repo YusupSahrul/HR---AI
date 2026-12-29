@@ -8,6 +8,8 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/karyawan_admin_pusat.css',
                 'resources/css/absensi_admin_pusat.css',
+            'resources/css/penjualan-pusat.css',
+            'resources/css/masukan-cabang.css',
             ],
             refresh: true,
         }),

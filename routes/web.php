@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MasukanController;
 use App\Http\Controllers\AdminCabangController;
+use App\Http\Controllers\PenjualanPusatController;
 
 /*
 |--------------------------------------------------------------------------
@@ -28,8 +29,37 @@ Route::get('/', function () {
 Route::get('/admin_pusat', [DashboardController::class, 'index'])
     ->name('admin_pusat.dashboard');
 
+Route::prefix('karyawan')->name('karyawan.portal.')->group(function () {
+    Route::get('/', function () {
+        return view('karyawan.pages.dashboard');
+    })->name('dashboard');
+
+    Route::get('/gaji', function () {
+        return view('karyawan.pages.gaji');
+    })->name('gaji');
+
+    Route::get('/presensi', function () {
+        return view('karyawan.pages.presensi');
+    })->name('presensi');
+
+    Route::get('/penjualan', function () {
+        return view('karyawan.pages.penjualan');
+    })->name('penjualan');
+
+    Route::get('/penilaian-kinerja', function () {
+        return view('karyawan.pages.penilaian-kinerja');
+    })->name('penilaian-kinerja');
+
+    Route::get('/masukan', function () {
+        return view('karyawan.pages.masukan');
+    })->name('masukan');
+});
+
 Route::get('/masukan_cabang', [MasukanController::class, 'index'])
     ->name('admin_cabang.masukan');
+
+Route::post('/masukan_cabang', [MasukanController::class, 'store'])
+    ->name('admin_cabang.masukan.store');
 
 Route::patch('/masukan_cabang/{id}/selesai', [MasukanController::class, 'markAsSelesai'])
     ->name('masukan.selesai');
@@ -64,9 +94,8 @@ Route::delete('/absensi_pusat/pengaturan/{kantor}', [PresensiController::class, 
 Route::put('/absensi_pusat/lokasi/{kantor}', [PresensiController::class, 'updateLokasi'])
     ->name('absensi.location.update');
 
-Route::get('/penjualan_pusat', function () {
-    return view('admin_pusat.pages.penjualan');
-});
+Route::get('/penjualan_pusat', [PenjualanPusatController::class, 'index'])
+    ->name('admin_pusat.penjualan');
 
 Route::get('/penilaian_pusat', function () {
     return view('admin_pusat.pages.penilaian');
