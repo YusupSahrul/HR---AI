@@ -112,7 +112,7 @@
 
 .karyawan-page .employee-table {
     width: 100%;
-    min-width: 900px;
+    min-width: 1050px;
     border-collapse: collapse;
     table-layout: fixed;
     background: #fff;
@@ -144,45 +144,77 @@
 
 .karyawan-page .employee-table th:first-child,
 .karyawan-page .employee-table td:first-child {
-    width: 17%;
-    text-align: left;
+    width: 7%;
+    text-align: center;
 }
 
 .karyawan-page .employee-table th:nth-child(2),
 .karyawan-page .employee-table td:nth-child(2) {
-    width: 10%;
+    width: 14%;
+    text-align: left;
 }
 
 .karyawan-page .employee-table th:nth-child(3),
 .karyawan-page .employee-table td:nth-child(3) {
-    width: 15%;
+    width: 11%;
 }
 
 .karyawan-page .employee-table th:nth-child(4),
-.karyawan-page .employee-table td:nth-child(4),
+.karyawan-page .employee-table td:nth-child(4) {
+    width: 8%;
+}
+
 .karyawan-page .employee-table th:nth-child(5),
 .karyawan-page .employee-table td:nth-child(5) {
-    width: 11%;
+    width: 12%;
 }
 
 .karyawan-page .employee-table th:nth-child(6),
 .karyawan-page .employee-table td:nth-child(6) {
-    width: 7%;
+    width: 9%;
 }
 
 .karyawan-page .employee-table th:nth-child(7),
 .karyawan-page .employee-table td:nth-child(7) {
-    width: 10%;
+    width: 8%;
 }
 
 .karyawan-page .employee-table th:nth-child(8),
 .karyawan-page .employee-table td:nth-child(8) {
+    width: 5%;
+}
+
+.karyawan-page .employee-table th:nth-child(9),
+.karyawan-page .employee-table td:nth-child(9) {
     width: 8%;
+}
+
+.karyawan-page .employee-table th:nth-child(10),
+.karyawan-page .employee-table td:nth-child(10) {
+    width: 7%;
 }
 
 .karyawan-page .employee-table th:last-child,
 .karyawan-page .employee-table td:last-child {
     width: 11%;
+}
+
+.karyawan-page .employee-role {
+    display: inline-block;
+    color: #1e4d2b;
+    font-weight: 600;
+}
+
+.karyawan-page .employee-photo {
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.karyawan-page .employee-photo-empty {
+    color: #78827b;
+    font-size: 10px;
 }
 
 .karyawan-page .employee-row--resigned td {
@@ -252,6 +284,25 @@
 
 .karyawan-page .action form {
     margin: 0;
+}
+
+.karyawan-page .btn-history {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: #1e4d2b;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.karyawan-page .btn-history:hover {
+    background: #2e8b57;
 }
 
 .karyawan-page .btn-edit,
@@ -405,6 +456,135 @@
     color: #6d7d72;
     font-size: 10px;
     font-weight: 400;
+}
+
+.karyawan-page .form-group--face-photo .form-control {
+    height: auto;
+    min-height: 34px;
+}
+
+.karyawan-page .face-photo-help {
+    display: block;
+    margin-top: 5px;
+    color: #6d7d72;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.karyawan-page .face-photo-preview {
+    display: block;
+    width: 120px;
+    height: 120px;
+    margin-top: 10px;
+    border: 1px solid #d5ddd7;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.karyawan-page .face-photo-preview[hidden] {
+    display: none;
+}
+
+.karyawan-page .face-photo-status {
+    margin: 6px 0 0;
+    color: #52635a;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.promotion-history-dialog {
+    max-width: 660px;
+}
+
+.promotion-history-modal {
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+}
+
+.promotion-history-modal__header {
+    min-height: 50px;
+    padding: 12px 24px;
+    border: 0;
+    background: #1e4d2b;
+    color: #fff;
+}
+
+.promotion-history-modal__header .modal-title {
+    margin: 0;
+    color: inherit;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.promotion-history-employee {
+    margin: 0 0 18px;
+    color: #1e4d2b;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.promotion-history-state {
+    margin: 8px 0 16px;
+    color: #6d7d72;
+    font-size: 13px;
+    text-align: center;
+}
+
+.promotion-history-table-wrapper {
+    border-radius: 5px;
+}
+
+.promotion-history-table-wrapper[hidden] {
+    display: none;
+}
+
+.promotion-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.promotion-history-table th,
+.promotion-history-table td {
+    padding: 12px 14px;
+    border: 1px solid #dfe5e0;
+    color: #313a34;
+    font-size: 12px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.promotion-history-table th {
+    background: #f1f5f2;
+    color: #1e4d2b;
+    font-weight: 700;
+}
+
+.promotion-history-table td:first-child {
+    width: 28%;
+}
+
+.promotion-history-previous,
+.promotion-history-kind {
+    display: block;
+    margin-top: 3px;
+    color: #78827b;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.promotion-history-modal__footer {
+    justify-content: center;
+    border: 0;
+    padding: 0 24px 20px;
+}
+
+.promotion-history-modal__footer .btn-cancel {
+    width: auto;
+    min-width: 115px;
+    padding: 7px 16px;
 }
 
 .karyawan-page .btn-save,

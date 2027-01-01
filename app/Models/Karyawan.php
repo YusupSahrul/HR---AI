@@ -108,4 +108,13 @@ class Karyawan extends Model
             'id_karyawan'
         );
     }
+
+    public function historiPromosi(): HasMany
+    {
+        return $this->hasMany(
+            HistoriPromoi::class,
+            'id_karyawan',
+            'id_karyawan'
+        );
+    }
 }

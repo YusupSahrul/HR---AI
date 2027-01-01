@@ -1,0 +1,229 @@
+.penjualan-pusat {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    font-family: "Inter", sans-serif;
+}
+
+.penjualan-pusat__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.75rem;
+}
+
+.penjualan-pusat__eyebrow {
+    margin: 0 0 0.4rem;
+    color: #64746a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.penjualan-pusat__title {
+    margin: 0;
+    color: #1e4d2b;
+    font-size: 23px;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+}
+
+.penjualan-pusat__description {
+    margin: 0.45rem 0 0;
+    color: #65716a;
+    font-size: 11px;
+}
+
+.penjualan-pusat__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.penjualan-pusat__button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid #2E8B57;
+    border-radius: 0.55rem;
+    background: #2E8B57;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.penjualan-pusat__button:hover,
+.penjualan-pusat__button:focus-visible {
+    background: #173c22;
+    color: #fff;
+}
+
+.penjualan-pusat__button--secondary {
+    background: #2E8B57;
+    color: #fff;
+}
+
+.penjualan-pusat__button--secondary:hover,
+.penjualan-pusat__button--secondary:focus-visible {
+    background: #173c22;
+    color: #fff;
+}
+
+.penjualan-pusat__panel {
+    overflow: hidden;
+    border: 1px solid #e4e9e5;
+    border-radius: 0.8rem;
+    background: #fff;
+    box-shadow: 0 0.35rem 1.25rem rgb(28 54 35 / 5%);
+}
+
+.penjualan-pusat__panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #e9eeea;
+}
+
+.penjualan-pusat__panel-heading h2 {
+    margin: 0;
+    color: #27382c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.penjualan-pusat__panel-heading p {
+    margin: 0.3rem 0 0;
+    color: #718078;
+    font-size: 10px;
+}
+
+.penjualan-pusat__readonly {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #617267;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.penjualan-pusat__table {
+    margin: 0;
+    color: #34443a;
+    vertical-align: middle;
+}
+
+.penjualan-pusat__table thead th {
+    padding: 0.9rem 1.5rem;
+    border-bottom: 1px solid #e7ece8;
+    background: #f7f9f7;
+    color: #66746a;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.035em;
+    white-space: nowrap;
+}
+
+.penjualan-pusat__table tbody td {
+    padding: 1rem 1.5rem;
+    border-color: #edf0ed;
+    font-size: 10px;
+}
+
+.penjualan-pusat__status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.penjualan-pusat__status--verified {
+    background: #e8f4eb;
+    color: #236239;
+}
+
+.penjualan-pusat__status--pending {
+    background: #fff4df;
+    color: #8a641c;
+}
+
+.penjualan-pusat__empty {
+    padding: 2.5rem 1rem !important;
+    color: #78857c !important;
+    font-size: 10px;
+    text-align: center;
+}
+
+.penjualan-pusat__modal {
+    overflow: hidden;
+    border: 0;
+    border-radius: 0.8rem;
+}
+
+.penjualan-pusat__modal .modal-header {
+    align-items: flex-start;
+    padding: 1.25rem 1.5rem;
+    border-bottom-color: #e9eeea;
+}
+
+.penjualan-pusat__modal .modal-title {
+    color: #1e4d2b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.penjualan-pusat__modal .modal-header p {
+    margin: 0.35rem 0 0;
+    color: #718078;
+    font-size: 10px;
+}
+
+.penjualan-pusat__modal .modal-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.penjualan-pusat__note {
+    margin: 0 0 1rem;
+    color: #718078;
+    font-size: 10px;
+}
+
+@media (max-width: 767.98px) {
+    .penjualan-pusat__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .penjualan-pusat__actions {
+        width: 100%;
+    }
+
+    .penjualan-pusat__button {
+        flex: 1 1 auto;
+    }
+
+    .penjualan-pusat__panel-heading {
+        padding: 1rem;
+    }
+
+    .penjualan-pusat__table thead th,
+    .penjualan-pusat__table tbody td {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .penjualan-pusat__title {
+        font-size: 21px;
+    }
+}

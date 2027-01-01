@@ -1,0 +1,85 @@
+.admin-cabang-layout .masukan-cabang-page {
+    min-height: 0;
+    font-family: "Inter", sans-serif;
+}
+
+.masukan-cabang-page .masukan-page-title {
+    font-size: 23px;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+}
+
+.masukan-cabang-page .masukan-page-desc {
+    font-size: 11px;
+}
+
+.masukan-cabang-page .btn-back-dashboard,
+.masukan-cabang-page .btn-masukan-filter {
+    font-size: 12px;
+}
+
+.masukan-cabang-page .masukan-metric-title,
+.masukan-cabang-page .masukan-filter-label {
+    font-size: 10px;
+}
+
+.masukan-cabang-page .masukan-metric-value {
+    font-size: 24px;
+}
+
+.masukan-cabang-page .dashboard-card__title {
+    font-size: 13px;
+}
+
+.masukan-cabang-page .stat-badge__label,
+.masukan-cabang-page .stat-badge__value {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+}
+
+.masukan-cabang-page .masukan-table thead th,
+.masukan-cabang-page .masukan-table tbody td {
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+}
+
+.masukan-cabang-page .masukan-status-badge,
+.masukan-cabang-page .btn-masukan-selesai,
+.masukan-cabang-page .btn-masukan-detail {
+    font-size: 10px;
+}
+
+.masukan-cabang-page .masukan-filter-card .form-control,
+.masukan-cabang-page .masukan-filter-card .form-select {
+    font-size: 12px;
+}
+
+.masukan-cabang-page .modal-title {
+    font-size: 13px;
+}
+
+.masukan-cabang-page .modal-section-title {
+    font-size: 13px;
+}
+
+.masukan-cabang-page .modal-section-body,
+.masukan-cabang-page .modal-body small,
+.masukan-cabang-page .modal-body strong,
+.masukan-cabang-page .modal-footer .btn {
+    font-size: 10px;
+}
+
+.masukan-cabang-page .masukan-empty-state h5 {
+    font-size: 11px;
+}
+
+.masukan-cabang-page .masukan-empty-state p,
+.masukan-cabang-page .alert {
+    font-size: 10px;
+}
+
+@media (max-width: 520px) {
+    .masukan-cabang-page .masukan-page-title {
+        font-size: 21px;
+    }
+}

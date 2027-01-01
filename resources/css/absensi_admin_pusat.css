@@ -367,7 +367,7 @@ a.pagination-button:hover,
 
 .settings-panels {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
 }
 
@@ -404,8 +404,15 @@ a.pagination-button:hover,
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.settings-grid--location {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.settings-grid--attendance-windows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-range-group h5 {
+    margin: 0 0 10px;
+    color: #1e4d2b;
+    font-size: 12px;
+    font-weight: 700;
 }
 
 .schedule-status {
@@ -506,8 +513,8 @@ a.pagination-button:hover,
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .settings-grid--location {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .settings-grid--attendance-windows {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -542,9 +549,6 @@ a.pagination-button:hover,
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .settings-panels {
-        grid-template-columns: 1fr;
-    }
 }
 
 @media (max-width: 420px) {
@@ -557,8 +561,7 @@ a.pagination-button:hover,
         grid-template-columns: 1fr;
     }
 
-    .settings-grid--schedule,
-    .settings-grid--location {
+    .settings-grid--schedule {
         grid-template-columns: 1fr;
     }
 

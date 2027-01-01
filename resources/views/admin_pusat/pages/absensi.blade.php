@@ -164,110 +164,101 @@
     <section class="settings-section">
         <div class="settings-section__heading">
             <div>
-                <h2>Pengaturan Presensi per Kantor</h2>
-                <p>Atur jam kerja dan titik validasi lokasi secara terpisah untuk setiap cabang.</p>
+                <h2>Pengaturan Waktu Presensi</h2>
+                <p>Tentukan rentang presensi masuk dan pulang. Waktu mulai dan selesai termasuk dalam rentang, yang berlaku sama untuk seluruh kantor.</p>
             </div>
         </div>
 
-        @forelse ($kantors as $kantor)
-            @php
-                $lokasi = $kantor->lokasi;
-                $prefix = 'pengaturan.' . $kantor->id_kantor . '.';
-                $jadwalAda = filled($kantor->jam_masuk) && filled($kantor->jam_keluar);
-            @endphp
+        @if ($kantors->isEmpty())
+            <div class="settings-empty">Belum ada data kantor untuk menerapkan pengaturan waktu presensi.</div>
+        @else
+            @if (! $jadwalSeragam)
+                <div class="absensi-alert absensi-alert--error" role="status">
+                    Rentang waktu saat ini berbeda antar kantor. Simpan rentang yang diinginkan untuk menyamakan pengaturan di semua kantor.
+                </div>
+            @endif
+
             <article class="settings-card">
                 <div class="settings-card__heading">
                     <div>
-                        <h3>{{ $kantor->nama_kantor }}</h3>
-                        <span>{{ $kantor->tipe_kantor }} · {{ $kantor->alamat_kantor }} · Koordinat dan radius tersimpan di tabel lokasi</span>
+                        <h3>Semua kantor ({{ $kantors->count() }})</h3>
+                        <span>Pengaturan ini akan diterapkan bersama ke seluruh kantor.</span>
                     </div>
-                    <span class="office-status">{{ str_replace('_', ' ', $kantor->status_aktif) }}</span>
+                    <span class="office-status">Global</span>
                 </div>
 
-                <div class="settings-panels">
+                <div class="settings-panels settings-panels--global">
                     <section class="settings-panel">
                         <div class="settings-panel__heading">
-                            <h4>Jadwal kerja</h4>
+                            <h4>Rentang waktu presensi</h4>
                             <span class="schedule-status {{ $jadwalAda ? 'is-configured' : 'is-empty' }}">
-                                {{ $jadwalAda ? 'Sudah diatur' : 'Belum diatur' }}
+                                @if (! $jadwalSeragam)
+                                    Perlu disamakan
+                                @else
+                                    {{ $jadwalAda ? 'Sudah diatur' : 'Belum diatur' }}
+                                @endif
                             </span>
                         </div>
-                        <form
-                            action="{{ $jadwalAda ? route('absensi.settings.update', $kantor) : route('absensi.settings.store', $kantor) }}"
-                            method="POST"
-                        >
+                        @if(auth()->user()->role === \App\Models\User::ROLE_HR_PUSAT)
+                        <form action="{{ route('absensi.settings.update') }}" method="POST">
                             @csrf
-                            @if ($jadwalAda)
-                                @method('PUT')
-                            @endif
-                            <div class="settings-grid settings-grid--schedule">
-                                <label class="settings-field">
-                                    <span>Jam masuk</span>
-                                    <input type="time" name="pengaturan[{{ $kantor->id_kantor }}][jam_masuk]" value="{{ old($prefix . 'jam_masuk', substr($kantor->jam_masuk ?? '', 0, 5)) }}" required>
-                                    @error($prefix . 'jam_masuk')<small>{{ $message }}</small>@enderror
-                                </label>
-                                <label class="settings-field">
-                                    <span>Jam keluar</span>
-                                    <input type="time" name="pengaturan[{{ $kantor->id_kantor }}][jam_keluar]" value="{{ old($prefix . 'jam_keluar', substr($kantor->jam_keluar ?? '', 0, 5)) }}" required>
-                                    @error($prefix . 'jam_keluar')<small>{{ $message }}</small>@enderror
-                                </label>
+                            @method('PUT')
+                            <div class="settings-grid settings-grid--attendance-windows">
+                                <section class="settings-range-group">
+                                    <h5>Presensi masuk</h5>
+                                    <div class="settings-grid settings-grid--schedule">
+                                        <label class="settings-field">
+                                            <span>Mulai</span>
+                                            <input type="time" name="presensi_masuk_mulai" value="{{ old('presensi_masuk_mulai', $presensiMasukMulai ? substr($presensiMasukMulai, 0, 5) : '') }}" required>
+                                            @error('presensi_masuk_mulai')<small>{{ $message }}</small>@enderror
+                                        </label>
+                                        <label class="settings-field">
+                                            <span>Selesai</span>
+                                            <input type="time" name="presensi_masuk_selesai" value="{{ old('presensi_masuk_selesai', $presensiMasukSelesai ? substr($presensiMasukSelesai, 0, 5) : '') }}" required>
+                                            @error('presensi_masuk_selesai')<small>{{ $message }}</small>@enderror
+                                        </label>
+                                    </div>
+                                </section>
+                                <section class="settings-range-group">
+                                    <h5>Presensi pulang</h5>
+                                    <div class="settings-grid settings-grid--schedule">
+                                        <label class="settings-field">
+                                            <span>Mulai</span>
+                                            <input type="time" name="presensi_pulang_mulai" value="{{ old('presensi_pulang_mulai', $presensiPulangMulai ? substr($presensiPulangMulai, 0, 5) : '') }}" required>
+                                            @error('presensi_pulang_mulai')<small>{{ $message }}</small>@enderror
+                                        </label>
+                                        <label class="settings-field">
+                                            <span>Selesai</span>
+                                            <input type="time" name="presensi_pulang_selesai" value="{{ old('presensi_pulang_selesai', $presensiPulangSelesai ? substr($presensiPulangSelesai, 0, 5) : '') }}" required>
+                                            @error('presensi_pulang_selesai')<small>{{ $message }}</small>@enderror
+                                        </label>
+                                    </div>
+                                </section>
                             </div>
                             <div class="settings-card__actions">
-                                <button type="submit" class="absensi-button">
-                                    {{ $jadwalAda ? 'Simpan perubahan' : 'Buat jadwal' }}
-                                </button>
+                                <button type="submit" class="absensi-button">Terapkan ke semua kantor</button>
                             </div>
                         </form>
 
                         @if ($jadwalAda)
                             <form
-                                action="{{ route('absensi.settings.destroy', $kantor) }}"
+                                action="{{ route('absensi.settings.destroy') }}"
                                 method="POST"
                                 class="delete-schedule-form"
-                                onsubmit="return confirm('Hapus jadwal masuk dan keluar kantor ini? Lokasi dan radius tetap tersimpan.')"
+                                onsubmit="return confirm('Hapus rentang waktu presensi untuk semua kantor?')"
                             >
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="delete-schedule-button">Hapus jadwal</button>
+                                <button type="submit" class="delete-schedule-button">Hapus rentang waktu</button>
                             </form>
                         @endif
-                    </section>
-
-                    <section class="settings-panel">
-                        <div class="settings-panel__heading">
-                            <h4>Lokasi presensi</h4>
-                            <span>Lokasi dan radius dapat diedit terpisah dari jadwal.</span>
-                        </div>
-                        <form action="{{ route('absensi.location.update', $kantor) }}" method="POST">
-                            @csrf
-                            @method('PUT')
-                            <div class="settings-grid settings-grid--location">
-                                <label class="settings-field">
-                                    <span>Latitude</span>
-                                    <input type="number" name="pengaturan[{{ $kantor->id_kantor }}][latitude]" value="{{ old($prefix . 'latitude', $lokasi->presensi_latitude ?? '') }}" min="-90" max="90" step="0.00000001" placeholder="-6.20000000" required>
-                                    @error($prefix . 'latitude')<small>{{ $message }}</small>@enderror
-                                </label>
-                                <label class="settings-field">
-                                    <span>Longitude</span>
-                                    <input type="number" name="pengaturan[{{ $kantor->id_kantor }}][longitude]" value="{{ old($prefix . 'longitude', $lokasi->presensi_longitude ?? '') }}" min="-180" max="180" step="0.00000001" placeholder="106.81666600" required>
-                                    @error($prefix . 'longitude')<small>{{ $message }}</small>@enderror
-                                </label>
-                                <label class="settings-field">
-                                    <span>Radius presensi (meter)</span>
-                                    <input type="number" name="pengaturan[{{ $kantor->id_kantor }}][radius]" value="{{ old($prefix . 'radius', $lokasi->radius ?? 100) }}" min="1" max="5000" step="1" required>
-                                    @error($prefix . 'radius')<small>{{ $message }}</small>@enderror
-                                </label>
-                            </div>
-                            <div class="settings-card__actions">
-                                <button type="submit" class="absensi-button">Simpan lokasi</button>
-                            </div>
-                        </form>
+                        @else
+                        <p class="settings-readonly-note">Jadwal hanya dapat diubah oleh HR Pusat.</p>
+                        @endif
                     </section>
                 </div>
             </article>
-        @empty
-            <div class="settings-empty">Belum ada data kantor untuk dikonfigurasi.</div>
-        @endforelse
+        @endif
     </section>
 </div>
 @endsection

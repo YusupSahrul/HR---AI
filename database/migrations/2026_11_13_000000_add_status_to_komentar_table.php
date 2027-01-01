@@ -11,10 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('perusahaan', function (Blueprint $table) {
-            $table->increments('id_perusahaan');
-            $table->string('nama_perusahaan', 50);
-            $table->timestamps();
+        Schema::table('komentar', function (Blueprint $table) {
+            $table->string('status', 20)->default('pending')->after('saran');
         });
     }
 
@@ -23,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('perusahaan');
+        Schema::table('komentar', function (Blueprint $table) {
+            $table->dropColumn('status');
+        });
     }
 };

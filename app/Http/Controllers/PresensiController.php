@@ -6,7 +6,6 @@ use App\Models\Golongan;
 use App\Models\Jabatan;
 use App\Models\Kantor;
 use App\Models\Karyawan;
-use App\Models\Lokasi;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,9 +71,27 @@ class PresensiController extends Controller
             ->orderBy('nama_karyawan')
             ->paginate(10)
             ->withQueryString();
-        $kantors = Kantor::with('lokasi')
+        $kantors = Kantor::query()
             ->orderBy('nama_kantor')
             ->get();
+        $jadwalSeragam = $kantors
+            ->map(fn (Kantor $kantor) => implode('|', [
+                (string) $kantor->presensi_masuk_mulai,
+                (string) $kantor->presensi_masuk_selesai,
+                (string) $kantor->presensi_pulang_mulai,
+                (string) $kantor->presensi_pulang_selesai,
+            ]))
+            ->unique()
+            ->count() <= 1;
+        $jadwalKantor = $jadwalSeragam ? $kantors->first() : null;
+        $presensiMasukMulai = data_get($jadwalKantor, 'presensi_masuk_mulai');
+        $presensiMasukSelesai = data_get($jadwalKantor, 'presensi_masuk_selesai');
+        $presensiPulangMulai = data_get($jadwalKantor, 'presensi_pulang_mulai');
+        $presensiPulangSelesai = data_get($jadwalKantor, 'presensi_pulang_selesai');
+        $jadwalAda = filled($presensiMasukMulai)
+            && filled($presensiMasukSelesai)
+            && filled($presensiPulangMulai)
+            && filled($presensiPulangSelesai);
         $jabatans = Jabatan::orderBy('nama_jabatan')->get();
         $golongans = Golongan::orderBy('min_bulan')->get();
 
@@ -86,109 +103,63 @@ class PresensiController extends Controller
             'tanggal',
             'totalKaryawan',
             'karyawanTercatat',
-            'sudahHadir'
+            'sudahHadir',
+            'jadwalSeragam',
+            'jadwalAda',
+            'presensiMasukMulai',
+            'presensiMasukSelesai',
+            'presensiPulangMulai',
+            'presensiPulangSelesai'
         ));
     }
 
-    public function storePengaturan(Request $request, Kantor $kantor)
+    public function updatePengaturan(Request $request)
     {
-        if ($kantor->jam_masuk !== null || $kantor->jam_keluar !== null) {
-            return back()
-                ->withInput()
-                ->withErrors(['jadwal' => 'Pengaturan jadwal presensi kantor ini sudah tersedia.']);
-        }
+        abort_if(! Kantor::query()->exists(), 422, 'Belum ada kantor untuk menerapkan pengaturan waktu presensi.');
 
-        $jadwal = $this->validateJadwal($request, $kantor);
-        $kantor->update($jadwal);
+        $jadwal = $this->validateJadwal($request);
 
-        return redirect()
-            ->route('absensi.index')
-            ->with('success', 'Jadwal presensi '.$kantor->nama_kantor.' berhasil dibuat.');
-    }
-
-    public function updatePengaturan(Request $request, Kantor $kantor)
-    {
-        $jadwal = $this->validateJadwal($request, $kantor);
-        $kantor->update($jadwal);
-
-        return redirect()
-            ->route('absensi.index')
-            ->with('success', 'Jadwal presensi '.$kantor->nama_kantor.' berhasil diperbarui.');
-    }
-
-    public function destroyPengaturan(Kantor $kantor)
-    {
-        $kantor->update([
-            'jam_masuk' => null,
-            'jam_keluar' => null,
-        ]);
-
-        return redirect()
-            ->route('absensi.index')
-            ->with('success', 'Jadwal presensi dihapus. Lokasi dan radius tetap tersimpan.');
-    }
-
-    public function updateLokasi(Request $request, Kantor $kantor)
-    {
-        $field = 'pengaturan.'.$kantor->id_kantor;
-        $validated = $request->validate([
-            $field.'.latitude' => ['required', 'numeric', 'between:-90,90'],
-            $field.'.longitude' => ['required', 'numeric', 'between:-180,180'],
-            $field.'.radius' => ['required', 'integer', 'min:1', 'max:5000'],
-        ], [
-            $field.'.latitude.required' => 'Latitude wajib diisi.',
-            $field.'.longitude.required' => 'Longitude wajib diisi.',
-            $field.'.radius.required' => 'Radius presensi wajib diisi.',
-        ]);
-
-        $dataLokasi = $validated['pengaturan'][$kantor->id_kantor];
-
-        DB::transaction(function () use ($kantor, $dataLokasi) {
-            $lokasi = $kantor->lokasi;
-
-            if (! $lokasi) {
-                $this->buatLokasiUntukKantor($kantor, $dataLokasi);
-
-                return;
-            }
-
-            $lokasiDipakaiKantorLain = Kantor::where('id_lokasi', $lokasi->id_lokasi)
-                ->where('id_kantor', '!=', $kantor->id_kantor)
-                ->exists();
-
-            if ($lokasiDipakaiKantorLain) {
-                $this->buatLokasiUntukKantor($kantor, $dataLokasi);
-
-                return;
-            }
-
-            $lokasi->update($dataLokasi);
+        DB::transaction(function () use ($jadwal) {
+            Kantor::query()->update($jadwal);
         });
 
         return redirect()
             ->route('absensi.index')
-            ->with('success', 'Lokasi presensi '.$kantor->nama_kantor.' berhasil diperbarui.');
+            ->with('success', 'Pengaturan waktu presensi berhasil diterapkan untuk semua kantor.');
     }
 
-    private function validateJadwal(Request $request, Kantor $kantor): array
+    public function destroyPengaturan()
     {
-        $field = 'pengaturan.'.$kantor->id_kantor;
-        $validated = $request->validate([
-            $field.'.jam_masuk' => ['required', 'date_format:H:i'],
-            $field.'.jam_keluar' => ['required', 'date_format:H:i'],
+        abort_if(! Kantor::query()->exists(), 422, 'Belum ada kantor untuk menghapus pengaturan waktu presensi.');
+
+        DB::transaction(function () {
+            Kantor::query()->update([
+                'presensi_masuk_mulai' => null,
+                'presensi_masuk_selesai' => null,
+                'presensi_pulang_mulai' => null,
+                'presensi_pulang_selesai' => null,
+            ]);
+        });
+
+        return redirect()
+            ->route('absensi.index')
+            ->with('success', 'Pengaturan waktu presensi untuk semua kantor berhasil dihapus.');
+    }
+
+    private function validateJadwal(Request $request): array
+    {
+        return $request->validate([
+            'presensi_masuk_mulai' => ['required', 'date_format:H:i'],
+            'presensi_masuk_selesai' => ['required', 'date_format:H:i', 'after:presensi_masuk_mulai'],
+            'presensi_pulang_mulai' => ['required', 'date_format:H:i'],
+            'presensi_pulang_selesai' => ['required', 'date_format:H:i', 'after:presensi_pulang_mulai'],
         ], [
-            $field.'.jam_masuk.required' => 'Jam masuk wajib diisi.',
-            $field.'.jam_keluar.required' => 'Jam keluar wajib diisi.',
+            'presensi_masuk_mulai.required' => 'Waktu mulai presensi masuk wajib diisi.',
+            'presensi_masuk_selesai.required' => 'Waktu selesai presensi masuk wajib diisi.',
+            'presensi_masuk_selesai.after' => 'Waktu selesai presensi masuk harus setelah waktu mulai.',
+            'presensi_pulang_mulai.required' => 'Waktu mulai presensi pulang wajib diisi.',
+            'presensi_pulang_selesai.required' => 'Waktu selesai presensi pulang wajib diisi.',
+            'presensi_pulang_selesai.after' => 'Waktu selesai presensi pulang harus setelah waktu mulai.',
         ]);
-
-        return $validated['pengaturan'][$kantor->id_kantor];
-    }
-
-    private function buatLokasiUntukKantor(Kantor $kantor, array $dataLokasi): void
-    {
-        $lokasiBaru = Lokasi::create($dataLokasi);
-        DB::table('kantor')
-            ->where('id_kantor', $kantor->id_kantor)
-            ->update(['id_lokasi' => $lokasiBaru->id_lokasi]);
     }
 }

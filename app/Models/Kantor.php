@@ -24,6 +24,10 @@ class Kantor extends Model
         'alamat_kantor',
         'jam_masuk',
         'jam_keluar',
+        'presensi_masuk_mulai',
+        'presensi_masuk_selesai',
+        'presensi_pulang_mulai',
+        'presensi_pulang_selesai',
     ];
 
     public function karyawans()
